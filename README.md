@@ -1,4 +1,9 @@
 # Lumenfall — Echoes of the Wild
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/dmulizhihui/lumenfall-echoes-wild/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/dmulizhihui/lumenfall-echoes-wild/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
+Competition page: https://make.fun/bounty/best-open-world-game-20261224-0000
 
 A small open-world exploration game built for the make.fun Open World Game bounty. Wander a hand-authored valley, collect Lumen shards, clear shadow wisps with a light pulse, and restore the northern beacon.
 
