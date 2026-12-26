@@ -16,6 +16,7 @@ let elapsed = 0;
 let mode = shot ? 'play' : 'title';
 let message = 'Explore the valley and restore the beacon.';
 let routeHintEnabled = true;
+const ROUTE_HINT_NEAR_DISTANCE = 220;
 
 function rng(seed) {
   let value = seed >>> 0;
@@ -145,10 +146,10 @@ function drawRouteHint() {
   const distance = Math.round(dist(player, target));
   const x = 640; const y = 42;
   roundedRect(x - 108, y - 22, 216, 44, 12, 'rgba(6,20,29,.78)', 'rgba(137,238,197,.24)');
-  const tint = distance < 220 ? '#ffdc98' : '#d7fbe7';
+  const tint = distance < ROUTE_HINT_NEAR_DISTANCE ? '#ffdc98' : '#d7fbe7';
   text(`NEXT SHARD · ${distance}m`, x, y - 4, 12, tint, 'center', 700);
   ctx.save(); ctx.translate(x, y + 12); ctx.rotate(angle);
-  ctx.fillStyle = distance < 220 ? '#ffdc98' : '#9effd0'; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -9); ctx.lineTo(-4, 0); ctx.lineTo(-10, 9); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = distance < ROUTE_HINT_NEAR_DISTANCE ? '#ffdc98' : '#9effd0'; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -9); ctx.lineTo(-4, 0); ctx.lineTo(-10, 9); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
 function drawHud() {
