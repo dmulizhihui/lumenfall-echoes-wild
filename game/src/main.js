@@ -15,6 +15,7 @@ let last = performance.now();
 let elapsed = 0;
 let mode = shot ? 'play' : 'title';
 let message = 'Explore the valley and restore the beacon.';
+let routeHintEnabled = true;
 
 function rng(seed) {
   let value = seed >>> 0;
@@ -136,16 +137,30 @@ function drawWorld(cam) {
 }
 function drawMinimap(cam) {
   const x = W - 214; const y = 84; const mw = 178; const mh = 126; roundedRect(x - 10, y - 10, mw + 20, mh + 20, 14, 'rgba(5,18,27,.76)', 'rgba(159,239,204,.25)'); ctx.fillStyle = '#17433f'; ctx.fillRect(x, y, mw, mh); ctx.strokeStyle = 'rgba(136,228,195,.18)'; ctx.strokeRect(x, y, mw, mh); const sx = mw / WORLD.w; const sy = mh / WORLD.h; shards.forEach(s => { if (!s.taken) { ctx.fillStyle = '#baffdc'; ctx.fillRect(x + s.x * sx - 2, y + s.y * sy - 2, 4, 4); } }); ctx.fillStyle = beacon.active ? '#ffe2a3' : '#71d7c5'; ctx.beginPath(); ctx.arc(x + beacon.x * sx, y + beacon.y * sy, 4, 0, TAU); ctx.fill(); ctx.fillStyle = '#f5fff9'; ctx.beginPath(); ctx.arc(x + player.x * sx, y + player.y * sy, 4, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(245,255,249,.6)'; ctx.strokeRect(x + cam.x * sx, y + cam.y * sy, W * sx, H * sy); text('VALLEY MAP', x, y - 18, 12, '#a9d9ca', 'left', 700); }
+function drawRouteHint() {
+  if (!routeHintEnabled) return;
+  const target = shards.filter(shard => !shard.taken).sort((a, b) => dist(player, a) - dist(player, b))[0];
+  if (!target) return;
+  const angle = Math.atan2(target.y - player.y, target.x - player.x);
+  const distance = Math.round(dist(player, target));
+  const x = 640; const y = 42;
+  roundedRect(x - 108, y - 22, 216, 44, 12, 'rgba(6,20,29,.78)', 'rgba(137,238,197,.24)');
+  const tint = distance < 220 ? '#ffdc98' : '#d7fbe7';
+  text(`NEXT SHARD · ${distance}m`, x, y - 4, 12, tint, 'center', 700);
+  ctx.save(); ctx.translate(x, y + 12); ctx.rotate(angle);
+  ctx.fillStyle = distance < 220 ? '#ffdc98' : '#9effd0'; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -9); ctx.lineTo(-4, 0); ctx.lineTo(-10, 9); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
 function drawHud() {
   roundedRect(24, 22, 392, 84, 16, 'rgba(6,20,29,.78)', 'rgba(137,238,197,.2)'); text('LUMENFALL', 44, 52, 14, '#99e8c8', 'left', 800); text('ECHOES OF THE WILD', 44, 76, 19, '#f0fff8', 'left', 700); text(`${player.shards} / ${shards.length} shards`, 282, 52, 14, '#d7fbe7', 'left', 600); text(beacon.active ? 'BEACON ONLINE' : 'BEACON DORMANT', 282, 77, 12, beacon.active ? '#ffd98d' : '#9ab4ae', 'left', 700); roundedRect(44, 87, 142, 6, 3, '#204c46'); roundedRect(44, 87, 142 * (player.energy / 100), 6, 3, '#7af3bd');
   roundedRect(24, H - 58, 492, 36, 12, 'rgba(6,20,29,.76)', 'rgba(137,238,197,.16)'); text('WASD move   SHIFT sprint   SPACE light pulse   P pause', 42, H - 35, 13, '#b7d8ca', 'left', 600);
-  roundedRect(550, H - 58, 706, 36, 12, 'rgba(6,20,29,.76)', 'rgba(137,238,197,.16)'); text(message, 572, H - 35, 13, '#e2fff0', 'left', 500); drawMinimap(camera());
+  roundedRect(550, H - 58, 706, 36, 12, 'rgba(6,20,29,.76)', 'rgba(137,238,197,.16)'); text(message, 572, H - 35, 13, '#e2fff0', 'left', 500); drawRouteHint(); drawMinimap(camera());
 }
 function panel(title, line1, line2, prompt, accent = '#a6f5cf') { ctx.fillStyle = 'rgba(3,12,19,.45)'; ctx.fillRect(0, 0, W, H); roundedRect(224, 126, 832, 468, 28, 'rgba(7,24,32,.94)', 'rgba(164,244,207,.3)'); ctx.fillStyle = 'rgba(117,238,194,.07)'; ctx.beginPath(); ctx.arc(640, 280, 230, 0, TAU); ctx.fill(); text('✦', 640, 245, 76, accent, 'center', 400); text(title, 640, 326, 46, '#f1fff8', 'center', 800); text(line1, 640, 372, 18, '#b6ddce', 'center', 500); text(line2, 640, 404, 18, '#b6ddce', 'center', 500); roundedRect(444, 470, 392, 56, 14, accent, null); text(prompt, 640, 506, 17, '#08201a', 'center', 800); text('A tiny world with a long memory', 640, 560, 13, '#6f9b8d', 'center', 500); }
 function draw() { const cam = camera(); ctx.clearRect(0, 0, W, H); drawWorld(cam); if (mode === 'play') drawHud(); else if (mode === 'title') panel('Lumenfall', 'Collect five Lumen shards to wake the ancient beacon.', 'Explore ruins, outrun wisps, and leave a trail of light.', 'PRESS SPACE OR CLICK TO BEGIN'); else if (mode === 'paused') { drawHud(); panel('Paused', 'The valley is waiting beneath the evening sky.', 'Your progress is safe.', 'PRESS SPACE TO RESUME'); } else if (mode === 'victory') { drawHud(); panel('Beacon Restored', 'The valley glows again because you chose to explore.', `${player.shards} shards recovered • shadows dispersed`, 'PRESS SPACE TO EXPLORE AGAIN', '#ffdc98'); } }
 function frameLoop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(frameLoop); }
 
-window.addEventListener('keydown', event => { keys.add(event.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault(); if (event.code === 'Space' && !event.repeat) { if (mode === 'title' || mode === 'victory') { reset(); mode = 'play'; status.textContent = 'Exploring Lumenfall.'; } else if (mode === 'paused') mode = 'play'; else pulse(); } if (event.code === 'KeyP' && !event.repeat) mode = mode === 'play' ? 'paused' : mode === 'paused' ? 'play' : mode; });
+window.addEventListener('keydown', event => { keys.add(event.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault(); if (event.code === 'Space' && !event.repeat) { if (mode === 'title' || mode === 'victory') { reset(); mode = 'play'; status.textContent = 'Exploring Lumenfall.'; } else if (mode === 'paused') mode = 'play'; else pulse(); } if (event.code === 'KeyP' && !event.repeat) mode = mode === 'play' ? 'paused' : mode === 'paused' ? 'play' : mode; if (event.code === 'KeyG' && !event.repeat && mode === 'play') { routeHintEnabled = !routeHintEnabled; message = routeHintEnabled ? 'Route hint restored.' : 'Route hint hidden. Follow the valley by sight.'; } });
 window.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', () => keys.clear());
 canvas.addEventListener('pointerdown', event => { pointer.down = true; Object.assign(pointer, worldPoint(event)); if (mode === 'title' || mode === 'victory') { reset(); mode = 'play'; } else pulse(); });
@@ -154,6 +169,11 @@ canvas.addEventListener('pointerup', () => { pointer.down = false; });
 function stage(scene) { reset(); mode = 'play'; if (scene === 'start') mode = 'title'; if (scene === 'play') { player.x = 1240; player.y = 850; player.shards = 3; shards.slice(0, 3).forEach(s => s.taken = true); message = 'Follow the glowing trail to the northern beacon.'; } if (scene === 'end') { player.x = 1930; player.y = 465; player.shards = 6; shards.slice(0, 6).forEach(s => s.taken = true); beacon.active = true; beacon.glow = 1; wisps.slice(0, 5).forEach(w => w.alive = false); message = 'The beacon wakes. The valley remembers your name.'; } }
 if (shot) stage(shot); else reset();
 requestAnimationFrame(frameLoop);
+
+
+
+
+
 
 
 
